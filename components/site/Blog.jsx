@@ -1,29 +1,15 @@
 'use client';
-import { useEffect, useState } from 'react';
 import { FiArrowUpRight } from 'react-icons/fi';
 import Section from './ui/Section';
 import Reveal from './ui/Reveal';
 import SafeImage from './ui/SafeImage';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 const getExcerpt = (markdown) => {
   if (!markdown) return '';
   return markdown.replace(/[#*`_\[\]()]/g, '').slice(0, 140) + (markdown.length > 140 ? '…' : '');
 };
 
-export default function Blog() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch(`${API_URL}/api/blog`)
-      .then((r) => r.json())
-      .then((data) => Array.isArray(data) && setPosts(data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
+export default function Blog({ posts = [] }) {
   // Section always renders (nav links to it); body states vary.
   return (
     <Section
@@ -32,9 +18,7 @@ export default function Blog() {
       eyebrow="Blog"
       className="min-h-[calc(100svh-4rem)]"
     >
-      {loading ? (
-        <p className="py-10 text-center text-sm text-ink-faint">Loading articles…</p>
-      ) : posts.length === 0 ? (
+      {posts.length === 0 ? (
         <p className="py-10 text-center text-sm text-ink-faint">No posts published yet.</p>
       ) : (
         <ul className="flex flex-col">

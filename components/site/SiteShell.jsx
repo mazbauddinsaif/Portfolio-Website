@@ -24,7 +24,7 @@ function track(body) {
   }).catch(() => {});
 }
 
-export default function SiteShell({ data }) {
+export default function SiteShell({ data, github, posts }) {
   const analyticsOff = data?.enableAnalytics === false;
   const seen = useRef(new Set());
 
@@ -72,9 +72,9 @@ export default function SiteShell({ data }) {
         <Experience experience={data.resume?.experience} sidebar={data.sidebar} showDownloadPDF={data.resume?.showDownloadPDF} />
         <Education education={data.resume?.education} />
         <Research research={data.research} publications={data.publications} />
-        <Projects portfolio={data.portfolio} />
+        <Projects portfolio={data.portfolio} github={github} />
         <Achievements achievements={data.achievements} />
-        <Blog />
+        <Blog posts={posts} />
         <Contact contact={data.contact} sidebar={data.sidebar} />
       </main>
       <Footer sidebar={data.sidebar} />

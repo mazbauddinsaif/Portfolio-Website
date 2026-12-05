@@ -26,6 +26,19 @@ I'm an enthusiastic and detail-oriented Computer Science student at North South 
 - Ionicons for icons
 - Google Fonts (Poppins)
 
+## Static build and backend URL
+
+Every page is rendered to static HTML during `next build`. Content comes from the backend
+(`Personal-Backend`) once, at build time, so visitors never wait on it.
+
+- `BACKEND_API_URL`: backend base URL used at build time (and by the `/api/contact` route).
+  Falls back to `NEXT_PUBLIC_API_URL`, then `http://localhost:5000`.
+- `NEXT_PUBLIC_API_URL`: the same URL, used by the browser only for fire-and-forget analytics.
+- Set both in Vercel (Production and Preview). The build retries for about 90 seconds while the
+  backend wakes up, then fails. A failed build leaves the previous deploy live.
+- Publishing a post or editing content in the panel needs a redeploy to show on the site.
+- `POST /api/contact` is the only dynamic route; it validates the form and forwards it to the backend.
+
 ## Contact
 
 - **Email**: mazbauddinsaif@gmail.com
