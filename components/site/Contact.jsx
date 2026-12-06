@@ -5,8 +5,6 @@ import Section from './ui/Section';
 import Reveal from './ui/Reveal';
 import RollIcon from './ui/RollIcon';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-
 const inputCls =
   'w-full rounded border border-line bg-bg-1 px-4 py-3 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent-text focus:outline-none';
 
@@ -23,7 +21,7 @@ export default function Contact({ contact, sidebar }) {
     if (!isValid || sending) return;
     setSending(true);
     try {
-      const res = await fetch(`${API_URL}/api/contact`, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.fullname, email: form.email, message: form.message }),

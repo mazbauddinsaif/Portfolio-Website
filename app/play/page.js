@@ -4,27 +4,17 @@ import PlayChess from '@/components/site/PlayChess';
 import Nav from '@/components/site/Nav';
 import Footer from '@/components/site/Footer';
 import ThemeScope from '@/components/site/ThemeScope';
+import { getPortfolio } from '@/lib/backend';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 
 export const metadata = {
   title: 'Play Chess — Mazba Uddin Saif',
   description: 'Play a game of chess against Mazba Uddin Saif’s browser chess engine.',
 };
 
-async function getPortfolioData() {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-  try {
-    const res = await fetch(`${apiBaseUrl}/api/portfolio`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
-
 export default async function PlayPage() {
-  const data = await getPortfolioData();
+  const data = await getPortfolio();
 
   return (
     <ThemeScope theme={data?.siteTheme}>

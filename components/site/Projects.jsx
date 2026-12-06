@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FiGithub,
   FiExternalLink,
@@ -15,8 +15,6 @@ import Section from './ui/Section';
 import Reveal from './ui/Reveal';
 import Modal from './ui/Modal';
 import SafeImage from './ui/SafeImage';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 /* GitHub's social preview is a 2:1 card whose whole point is the text on it, so
    cropping it to the 16:10 tile slices the repo name in half. Those get letterboxed;
@@ -215,75 +213,52 @@ function RepoCard({ repo }) {
   );
 }
 
-export default function Projects({ portfolio }) {
-  const [projects, setProjects] = useState(portfolio?.projects || []);
-  const [repos, setRepos] = useState([]);
-  const [categories, setCategories] = useState(['All']);
+function buildGithubState(res, username, initialProjects) {
+  const base = { projects: initialProjects || [], repos: [], categories: ['All'], ghStats: null };
+  if (!username || !res?.enabled) return base;
+
+  const overrides = res.repoOverrides || {};
+  const active = (res.repositories || []).filter((repo) => {
+    const ov = overrides[repo.name];
+    return !ov || ov.active !== false;
+  });
+
+  const mapped = active.map((repo) => {
+    const ov = overrides[repo.name] || {};
+    return {
+      title: ov.title || formatRepoName(repo.name),
+      category: ov.category || deriveCategory(repo.language),
+      image: ov.thumbnail || `https://opengraph.githubassets.com/1/${username}/${repo.name}`,
+      description: ov.description || repo.description || '',
+      techStack: repo.language ? [repo.language] : [],
+      githubUrl: repo.url,
+      demoUrl: ov.demoUrl !== undefined ? ov.demoUrl : repo.homepage || '',
+    };
+  });
+
+  const all = [...mapped, ...(initialProjects || [])];
+  const cats = ['All'];
+  all.forEach((p) => {
+    const c = titleCase(p.category || 'web development');
+    if (!cats.includes(c)) cats.push(c);
+  });
+
+  return { projects: all, repos: active, categories: cats, ghStats: res.profile };
+}
+
+export default function Projects({ portfolio, github }) {
+  const username = portfolio?.github?.username;
+  // The GitHub data is fetched once at build time and passed in, so nothing waits on the backend.
+  const { projects, repos, categories, ghStats } = useMemo(
+    () => buildGithubState(github, username, portfolio?.projects),
+    [github, username, portfolio?.projects]
+  );
   const [filter, setFilter] = useState('all');
-  const [ghStats, setGhStats] = useState(null);
   const [contribTotal, setContribTotal] = useState(null);
-  const [loading, setLoading] = useState(Boolean(portfolio?.github?.username));
   const [selected, setSelected] = useState(null);
 
   const close = useCallback(() => setSelected(null), []);
   const onTotal = useCallback((t) => setContribTotal(t), []);
-  const username = portfolio?.github?.username;
-  const initialProjects = portfolio?.projects;
-
-  useEffect(() => {
-    if (!username) return;
-
-    let isMounted = true;
-
-    fetch(`${API_URL}/api/portfolio/github`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (!isMounted) return;
-
-        if (res.enabled) {
-          setGhStats(res.profile);
-          const overrides = res.repoOverrides || {};
-          const active = (res.repositories || []).filter((repo) => {
-            const ov = overrides[repo.name];
-            return !ov || ov.active !== false;
-          });
-
-          setRepos(active);
-
-          const mapped = active.map((repo) => {
-            const ov = overrides[repo.name] || {};
-            return {
-              title: ov.title || formatRepoName(repo.name),
-              category: ov.category || deriveCategory(repo.language),
-              image: ov.thumbnail || `https://opengraph.githubassets.com/1/${username}/${repo.name}`,
-              description: ov.description || repo.description || '',
-              techStack: repo.language ? [repo.language] : [],
-              githubUrl: repo.url,
-              demoUrl: ov.demoUrl !== undefined ? ov.demoUrl : repo.homepage || '',
-            };
-          });
-
-          const all = [...mapped, ...(initialProjects || [])];
-          const cats = ['All'];
-
-          all.forEach((p) => {
-            const c = titleCase(p.category || 'web development');
-            if (!cats.includes(c)) cats.push(c);
-          });
-
-          setProjects(all);
-          setCategories(cats);
-        }
-        setLoading(false);
-      })
-      .catch(() => {
-        if (isMounted) setLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [username, initialProjects]);
 
   const visible = filter === 'all' 
     ? projects 
@@ -358,17 +333,6 @@ export default function Projects({ portfolio }) {
         </ul>
       </Reveal>
 
-      {loading ? (
-        <div className="flex justify-center gap-1.5 py-16">
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="size-2 animate-bounce rounded-full bg-accent"
-              style={{ animationDelay: `${i * 0.15}s` }}
-            />
-          ))}
-        </div>
-      ) : (
         <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-3">
           {visible.map((p, i) => (
             <Reveal as="li" key={`${p.title}-${i}`} delay={(i % 2) * 0.08}>
@@ -414,7 +378,6 @@ export default function Projects({ portfolio }) {
             </Reveal>
           ))}
         </ul>
-      )}
 
       <Modal open={Boolean(selected)} onClose={close} label={selected?.title}>
         {selected && (

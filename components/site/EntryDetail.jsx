@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FiExternalLink, FiLink } from 'react-icons/fi';
 import Modal from './ui/Modal';
 import SafeImage from './ui/SafeImage';
@@ -35,7 +35,11 @@ export default function EntryDetail({ entry, onClose }) {
   const [active, setActive] = useState(0);
 
   // A fresh entry always opens on its first image.
-  useEffect(() => setActive(0), [item]);
+  const [shownItem, setShownItem] = useState(item);
+  if (shownItem !== item) {
+    setShownItem(item);
+    setActive(0);
+  }
 
   if (!item) return <Modal open={false} onClose={onClose} />;
 

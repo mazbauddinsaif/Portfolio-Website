@@ -1,5 +1,6 @@
 import { Anton, Inter } from 'next/font/google';
 import Script from 'next/script';
+import { getPortfolio } from '@/lib/backend';
 import './globals.css';
 
 const anton = Anton({
@@ -23,25 +24,10 @@ export const metadata = {
 };
 
 /* The admin-chosen light/dark default. theme-init.js reads it off <html>
-   before paint, so it has to be server-rendered into the markup. Falls back
-   to dark if the backend is unreachable. */
+   before paint, so it is baked into the static markup at build time. */
 async function getDefaultMode() {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(`${apiBaseUrl}/api/portfolio`, {
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-    if (!res.ok) return 'dark';
-    const data = await res.json();
-    return data?.defaultMode === 'light' ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  } finally {
-    clearTimeout(timer);
-  }
+  const data = await getPortfolio();
+  return data?.defaultMode === 'light' ? 'light' : 'dark';
 }
 
 export default async function RootLayout({ children }) {

@@ -1,37 +1,12 @@
 import BlogPost from '@/components/site/BlogPost';
+import { getBlogPost, getBlogPosts, getPortfolio } from '@/lib/backend';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const dynamicParams = false;
 
-async function getBlogPost(slug) {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-  try {
-    const res = await fetch(`${apiBaseUrl}/api/blog/${slug}`, {
-      cache: 'no-store'
-    });
-    if (!res.ok) {
-      return null;
-    }
-    return await res.json();
-  } catch (error) {
-    console.error(`Failed to fetch blog post ${slug}:`, error);
-    return null;
-  }
-}
-
-async function getPortfolioData() {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-  try {
-    const res = await fetch(`${apiBaseUrl}/api/portfolio`, {
-      cache: 'no-store'
-    });
-    if (!res.ok) {
-      return null;
-    }
-    return await res.json();
-  } catch (error) {
-    console.error('Failed to fetch portfolio data for blog:', error);
-    return null;
-  }
+export async function generateStaticParams() {
+  const posts = await getBlogPosts();
+  return posts.filter((post) => post.slug).map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }) {
@@ -63,8 +38,7 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogPostPage({ params }) {
   const { slug } = await params;
-  const postData = await getBlogPost(slug);
-  const data = await getPortfolioData();
+  const [postData, data] = await Promise.all([getBlogPost(slug), getPortfolio()]);
 
   return (
     <BlogPost
