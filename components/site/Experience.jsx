@@ -7,18 +7,18 @@ import Reveal from './ui/Reveal';
 import Modal from './ui/Modal';
 import SafeImage from './ui/SafeImage';
 import { decodeEntities } from './ui/text';
+import { useNow } from './ui/useNow';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /* Periods are free text written the way LinkedIn writes them ("Jun 2025 — Present",
    "2019 – 2024"), so the endpoints are parsed out rather than stored as dates.
    Returns months since epoch-ish so two endpoints can simply be subtracted. */
-function parseEndpoint(str, { end = false } = {}) {
+function parseEndpoint(str, now, { end = false } = {}) {
   const s = String(str || '').trim().toLowerCase();
   if (!s) return null;
   if (/present|now|current|ongoing/.test(s)) {
-    const d = new Date();
-    return d.getFullYear() * 12 + d.getMonth();
+    return now.getFullYear() * 12 + now.getMonth();
   }
   const year = s.match(/\d{4}/);
   if (!year) return null;
@@ -30,11 +30,11 @@ function parseEndpoint(str, { end = false } = {}) {
 
 /* Splits "Jun 2025 — Present" into [start, end] month numbers. Any of the dash
    characters people actually type, plus "to". */
-function spanOf(period) {
+function spanOf(period, now) {
   const parts = String(period || '').split(/\s*(?:—|–|-|to)\s*/i).filter(Boolean);
   if (parts.length < 2) return null;
-  const start = parseEndpoint(parts[0]);
-  const end = parseEndpoint(parts[parts.length - 1], { end: true });
+  const start = parseEndpoint(parts[0], now);
+  const end = parseEndpoint(parts[parts.length - 1], now, { end: true });
   if (start === null || end === null || end < start) return null;
   return [start, end];
 }
@@ -51,17 +51,17 @@ function formatMonths(months) {
     .join(' ');
 }
 
-function durationOf(period) {
-  const span = spanOf(period);
+function durationOf(period, now) {
+  const span = spanOf(period, now);
   return span ? formatMonths(span[1] - span[0] + 1) : '';
 }
 
 /* Overall time at an organization: its own period if it has one, otherwise the
    full span covered by its roles. */
-function orgDuration(org) {
-  const own = durationOf(org.period);
+function orgDuration(org, now) {
+  const own = durationOf(org.period, now);
   if (own) return own;
-  const spans = (org.roles || []).map((r) => spanOf(r.period)).filter(Boolean);
+  const spans = (org.roles || []).map((r) => spanOf(r.period, now)).filter(Boolean);
   if (!spans.length) return '';
   const start = Math.min(...spans.map((s) => s[0]));
   const end = Math.max(...spans.map((s) => s[1]));
@@ -82,6 +82,7 @@ function yearLabel(orgPeriod, roles) {
 
 export default function Experience({ experience, sidebar, showDownloadPDF = true }) {
   const listRef = useRef(null);
+  const now = useNow();
   const reduce = useReducedMotion();
   const [media, setMedia] = useState(null);
   const closeMedia = useCallback(() => setMedia(null), []);
@@ -184,7 +185,7 @@ export default function Experience({ experience, sidebar, showDownloadPDF = true
                           <h3 className="text-lg font-semibold sm:text-[1.375rem]">{orgName}</h3>
                         )}
                         <p className="mt-0.5 text-xs tracking-wide text-ink-faint uppercase">
-                          {[org.type, org.period, orgDuration(org)].filter(Boolean).join(' · ')}
+                          {[org.type, org.period, orgDuration(org, now)].filter(Boolean).join(' · ')}
                         </p>
                       </div>
                     </div>
@@ -202,7 +203,7 @@ export default function Experience({ experience, sidebar, showDownloadPDF = true
                             {decodeEntities(r.role)}
                           </h4>
                           <span className="text-xs text-ink-faint">
-                            {[r.period, durationOf(r.period)].filter(Boolean).join(' · ')}
+                            {[r.period, durationOf(r.period, now)].filter(Boolean).join(' · ')}
                           </span>
                         </div>
                         {r.location && <p className="mt-0.5 text-xs text-ink-faint">{r.location}</p>}
