@@ -29,7 +29,6 @@ const serif = Instrument_Serif({
 });
 
 const mono = JetBrains_Mono({
-  weight: ['400', '500'],
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-jetbrains',
