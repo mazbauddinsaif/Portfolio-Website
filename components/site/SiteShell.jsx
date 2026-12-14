@@ -5,14 +5,15 @@ import Nav from './Nav';
 import Footer from './Footer';
 import Hero from './Hero';
 import About from './About';
-import Stack from './Stack';
+import Marquee from './Marquee';
 import Experience from './Experience';
 import Education from './Education';
-import Research from './Research';
 import Projects from './Projects';
 import Achievements from './Achievements';
 import Blog from './Blog';
+import Faq from './Faq';
 import Contact from './Contact';
+import Rail from './ui/Rail';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -64,17 +65,24 @@ export default function SiteShell({ data, github, posts }) {
   return (
     <ThemeScope theme={data?.siteTheme}>
       <div id="top" />
-      <Nav name={data.sidebar?.name} sidebar={data.sidebar} />
+      <Nav name={data.sidebar?.name} />
+      <Rail />
       <main>
-        <Hero sidebar={data.sidebar} about={data.about} contact={data.contact} resume={data.resume} portfolio={data.portfolio} achievements={data.achievements} />
+        <Hero sidebar={data.sidebar} about={data.about} skillsMatrix={data.resume?.skillsMatrix} />
+        <Marquee skillsMatrix={data.resume?.skillsMatrix} />
         <About about={data.about} />
-        <Stack skillsMatrix={data.resume?.skillsMatrix} />
+        <Projects portfolio={data.portfolio} github={github} research={data.research} publications={data.publications} />
         <Experience experience={data.resume?.experience} sidebar={data.sidebar} showDownloadPDF={data.resume?.showDownloadPDF} />
         <Education education={data.resume?.education} />
-        <Research research={data.research} publications={data.publications} />
-        <Projects portfolio={data.portfolio} github={github} />
-        <Achievements achievements={data.achievements} />
+        <Achievements achievements={data.achievements} about={data.about} experience={data.resume?.experience} />
         <Blog posts={posts} />
+        <Faq
+          contact={data.contact}
+          sidebar={data.sidebar}
+          skillsMatrix={data.resume?.skillsMatrix}
+          experience={data.resume?.experience}
+          achievements={data.achievements}
+        />
         <Contact contact={data.contact} sidebar={data.sidebar} />
       </main>
       <Footer sidebar={data.sidebar} />
