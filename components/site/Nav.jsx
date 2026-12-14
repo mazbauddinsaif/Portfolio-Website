@@ -3,49 +3,45 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FiMenu, FiX } from 'react-icons/fi';
 import ThemeToggle from './ThemeToggle';
-import RollIcon from './ui/RollIcon';
+import DhakaClock from './ui/DhakaClock';
+import OrraButton from './ui/OrraButton';
+import { jumpTo, useActiveSection } from './ui/useActiveSection';
 
-/* Absolute hrefs so the nav also works from /play and /blog/[slug].
-   The drawer always lists everything; the inline bar shows the same links once
-   there is room (md+), dropping `wide` ones until xl.
-
-   `drawerOnly` keeps a section out of the inline bar entirely. Seven links
-   crowded the centre of the bar at every width; these three still have
-   sections on the page, so they stay reachable from the drawer rather than
-   being deleted — a link removed from both places leaves a section nothing
-   points at. */
+/* Absolute hrefs so the nav also works from /play and /blog/[slug]. Sections
+   without their own link light up the nearest one (Education under
+   Experience, FAQ under Writing). */
 const LINKS = [
   { id: 'about', label: 'About' },
-  { id: 'stack', label: 'Stack', drawerOnly: true },
+  { id: 'projects', label: 'Work' },
   { id: 'experience', label: 'Experience' },
-  { id: 'research', label: 'Research', drawerOnly: true },
-  { id: 'projects', label: 'Projects' },
-  { id: 'achievements', label: 'Achievements', wide: true },
-  { id: 'blog', label: 'Blog', drawerOnly: true },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'blog', label: 'Writing' },
+  { id: 'contact', label: 'Contact' },
 ];
+const PARENT = { education: 'experience', faq: 'blog' };
 
-/* One dot colour per menu row, cycled — the only colour in the drawer, so the
-   list reads as a list rather than a wall of text. */
-const DOTS = ['#f5b301', '#3b82f6', '#10b981', '#8b5cf6', '#ef4444', '#06b6d4', '#f97316'];
+function initials(name) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .filter((_, i, a) => i === 0 || i === a.length - 1)
+    .join('')
+    .toUpperCase();
+}
 
-export default function Nav({ name = 'Portfolio', sidebar }) {
+export default function Nav({ name = 'Portfolio' }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection();
+  const on = PARENT[active] || active;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // Lock scroll while the drawer is open.
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [open]);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -53,180 +49,67 @@ export default function Nav({ name = 'Portfolio', sidebar }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Performs an immediate non-animated jump directly to target section
-  const handleJump = (e, id) => {
-    if (window.location.pathname === '/') {
-      e.preventDefault();
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: 'instant' });
-        window.history.pushState(null, '', `/#${id}`);
-      }
-    }
+  const go = (e, id) => {
+    jumpTo(e, id);
     setOpen(false);
   };
 
-  const first = name.split(' ')[0];
-  const socials = sidebar?.socials || [];
-
   return (
     <>
-      <header
-        className={`print-hide fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-          scrolled ? 'border-b border-line bg-bg-0/90 backdrop-blur-md' : 'bg-transparent'
-        }`}
-      >
-      <nav className="relative mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 md:px-10">
-        <Link href="/" className="display text-xl tracking-wide" onClick={() => setOpen(false)}>
-          {first}
-          <span className="text-accent-text">.</span>
+      <header className={`o-nav print-hide${scrolled ? ' is-scrolled' : ''}`}>
+        <Link href="/" className="o-brand" aria-label="Back to top" onClick={(e) => go(e, 'top')}>
+          {initials(name)}
         </Link>
-
-        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex xl:gap-7">
-          {LINKS.filter((l) => !l.drawerOnly).map((l) => (
-            <li key={l.id} className={l.wide ? 'hidden xl:block' : undefined}>
-              <Link
-                href={`/#${l.id}`}
-                onClick={(e) => handleJump(e, l.id)}
-                className="text-[0.8125rem] font-medium text-ink-muted transition-colors hover:text-ink"
-              >
-                {l.label}
-              </Link>
-            </li>
+        <nav className="o-links" aria-label="Sections">
+          {LINKS.map((l) => (
+            <Link
+              key={l.id}
+              href={`/#${l.id}`}
+              onClick={(e) => go(e, l.id)}
+              className={on === l.id ? 'is-on' : undefined}
+              aria-current={on === l.id ? 'true' : undefined}
+            >
+              {l.label}
+            </Link>
           ))}
-        </ul>
-
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link
-            href="/#contact"
-            onClick={(e) => handleJump(e, 'contact')}
-            className="btn-accent hidden sm:inline-flex"
-            data-track-click="nav_lets_talk"
-          >
-            Let&apos;s Talk
-          </Link>
+        </nav>
+        <div className="o-nav-r">
+          <DhakaClock />
+          <ThemeToggle className="o-icon-btn" />
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-full border border-line text-ink transition-colors hover:border-accent hover:text-accent-text"
+            className="o-icon-btn o-menu-btn"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
-            {open ? <FiX size={17} /> : <FiMenu size={17} />}
+            {open ? <FiX /> : <FiMenu />}
           </button>
+          <OrraButton
+            href="/#contact"
+            className="o-nav-cta"
+            onClick={(e) => go(e, 'contact')}
+            data-track-click="nav_lets_talk"
+          >
+            Get in touch
+          </OrraButton>
         </div>
-        </nav>
       </header>
-
-      {/* Drawer lives outside <header>: the bar's backdrop-blur makes it a containing
-          block for fixed children, which clipped the panel to the 4rem-tall bar. */}
-      <div
-        className="fixed inset-0 z-[60] transition-opacity duration-300"
-        style={{ opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none' }}
-        aria-hidden={!open}
-      >
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="Close menu"
-          onClick={() => setOpen(false)}
-          className="absolute inset-0 hidden cursor-default bg-black/50 backdrop-blur-[2px] sm:block"
-        />
-        <div
-          className="absolute inset-y-0 right-0 flex w-full flex-col overflow-y-auto border-l border-line bg-bg-1 pt-5 pb-10 shadow-2xl transition-transform duration-300 ease-out sm:w-[26rem]"
-          style={{ transform: open ? 'translateX(0)' : 'translateX(100%)' }}
-        >
-          <div className="flex justify-end px-6 md:px-10">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close menu"
-              className="grid size-11 place-items-center border border-accent text-ink transition-colors hover:bg-accent hover:text-accent-ink"
-            >
-              <FiX size={20} />
-            </button>
-          </div>
-
-          <div className="mt-10 flex flex-1 flex-col gap-12 px-6 md:px-10">
-            <div>
-              <p className="eyebrow mb-5 text-ink-faint">Menu</p>
-              <ul className="flex flex-col gap-3.5">
-                {LINKS.map((l, i) => (
-                  <li key={l.id}>
-                    <Link
-                      href={`/#${l.id}`}
-                      onClick={(e) => handleJump(e, l.id)}
-                      className="group inline-flex items-center gap-3.5 text-[1.0625rem] text-ink-muted transition-colors hover:text-ink"
-                    >
-                      <span
-                        className="size-2.5 shrink-0 rounded-full transition-transform group-hover:scale-125"
-                        style={{ background: DOTS[i % DOTS.length] }}
-                      />
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {socials.length > 0 && (
-              <div>
-                <p className="eyebrow mb-5 text-ink-faint">Social</p>
-                <ul className="flex flex-col gap-3.5">
-                  {socials.map((s, i) => (
-                    <li key={i}>
-                      <a
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group/roll inline-flex items-center gap-3 text-[1.0625rem] text-ink-muted transition-colors hover:text-accent-text"
-                      >
-                        <RollIcon name={s.icon} size={16} />
-                        {s.label || s.icon}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {(sidebar?.email || sidebar?.phoneDisplay) && (
-              <div className="mt-auto">
-                <p className="eyebrow mb-4 text-ink-faint">Get in touch</p>
-                {sidebar.email && (
-                  <a
-                    href={`mailto:${sidebar.email}`}
-                    className="block text-[1.0625rem] text-ink-muted transition-colors hover:text-accent-text"
-                  >
-                    {sidebar.email}
-                  </a>
-                )}
-                {sidebar.phoneDisplay && (
-                  <a
-                    href={`tel:${sidebar.phone || sidebar.phoneDisplay}`}
-                    className="mt-1.5 block text-[1.0625rem] text-ink-muted transition-colors hover:text-accent-text"
-                  >
-                    {sidebar.phoneDisplay}
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="mt-10 flex flex-col gap-3 px-6 md:px-10">
-            <Link href="/play" onClick={() => setOpen(false)} className="btn-accent w-full justify-center">
-              Play With Me
-            </Link>
-            <Link
-              href="/#contact"
-              onClick={(e) => handleJump(e, 'contact')}
-              className="btn-ghost w-full justify-center"
-            >
-              Let&apos;s Talk
-            </Link>
-          </div>
-        </div>
+      <div className={`o-sheet print-hide${open ? ' is-open' : ''}`} aria-hidden={!open}>
+        {LINKS.map((l, i) => (
+          <Link
+            key={l.id}
+            href={`/#${l.id}`}
+            onClick={(e) => go(e, l.id)}
+            tabIndex={open ? 0 : -1}
+            className={on === l.id ? 'is-on' : undefined}
+          >
+            {l.label} <span className="o-muted o-mono">{String(i + 1).padStart(2, '0')}</span>
+          </Link>
+        ))}
+        <Link href="/play" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+          Play chess with me <span className="o-muted o-mono">↗</span>
+        </Link>
       </div>
     </>
   );
