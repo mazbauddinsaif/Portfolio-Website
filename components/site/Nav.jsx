@@ -18,7 +18,7 @@ const LINKS = [
   { id: 'blog', label: 'Writing' },
   { id: 'contact', label: 'Contact' },
 ];
-const PARENT = { education: 'experience', faq: 'blog' };
+const PARENT = { education: 'experience', certificates: 'achievements', faq: 'blog' };
 
 function initials(name) {
   return name
