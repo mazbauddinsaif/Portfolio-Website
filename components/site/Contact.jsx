@@ -1,148 +1,116 @@
 'use client';
 import { useState } from 'react';
-import { FiSend, FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
-import Section from './ui/Section';
-import Reveal from './ui/Reveal';
-import RollIcon from './ui/RollIcon';
+import { FiArrowRight } from 'react-icons/fi';
+import { decodeEntities } from './ui/text';
 
-const inputCls =
-  'w-full rounded border border-line bg-bg-1 px-4 py-3 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent-text focus:outline-none';
-
+/* Closing block: availability (only when switched on in the panel), the big
+   title, contact facts and the message form, which posts to /api/contact. */
 export default function Contact({ contact, sidebar }) {
-  const [form, setForm] = useState({ fullname: '', email: '', message: '' });
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-
-  const isValid = form.fullname.trim() && form.email.trim() && form.message.trim();
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [state, setState] = useState('idle');
   const status = contact?.currentStatus;
+  const socials = sidebar?.socials || [];
 
-  const handleSubmit = async (e) => {
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const submit = async (e) => {
     e.preventDefault();
-    if (!isValid || sending) return;
-    setSending(true);
+    if (state === 'sending') return;
+    setState('sending');
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: form.fullname, email: form.email, message: form.message }),
+        body: JSON.stringify(form),
       });
-      if (res.ok) {
-        setSent(true);
-        setForm({ fullname: '', email: '', message: '' });
-        setTimeout(() => setSent(false), 4000);
-      }
-    } catch (err) {
-      console.error(err);
+      if (!res.ok) throw new Error(String(res.status));
+      setForm({ name: '', email: '', message: '' });
+      setState('sent');
+    } catch {
+      setState('error');
     }
-    setSending(false);
   };
 
+  const note = {
+    sending: 'Sending…',
+    sent: 'Thanks, your message is on its way. I will reply by email.',
+    error: 'That did not send. Please try again, or email me directly.',
+  }[state];
+
   return (
-    <Section id="contact" title="Let's Talk" eyebrow="Contact">
-      <div className="grid gap-14 md:grid-cols-[1fr_1.2fr] md:gap-20">
-        <Reveal className="flex flex-col gap-7">
-          {status?.label && (
-            <div className="flex items-center gap-2.5">
-              <span className={`size-2.5 rounded-full ${status.available ? 'bg-accent' : 'bg-ink-faint'}`} />
-              <span className="eyebrow">{status.label}</span>
-            </div>
-          )}
-
-          <p className="display max-w-sm text-3xl leading-tight sm:text-4xl">
-            Have a project in mind? Let&apos;s build it together.
-          </p>
-
-          <ul className="flex flex-col gap-4 text-sm">
+    <section id="contact" className="o-sec o-contact print-hide">
+      <div className="o-wrap">
+        {status?.available && status.label && (
+          <div className="o-avail">
+            <i aria-hidden="true" />
+            {decodeEntities(status.label)}
+          </div>
+        )}
+        <h2 className="o-close-title o-display">
+          Let&apos;s build <span className="o-serif">something.</span>
+        </h2>
+        <div className="o-contact-grid">
+          <div className="o-facts">
             {sidebar?.email && (
-              <li>
-                <a
-                  href={`mailto:${sidebar.email}`}
-                  className="inline-flex items-center gap-3 text-ink-muted transition-colors hover:text-accent-text"
-                >
-                  <FiMail size={15} className="shrink-0" /> {sidebar.email}
-                </a>
-              </li>
+              <div>
+                Email <a href={`mailto:${sidebar.email}`}>{sidebar.email}</a>
+              </div>
             )}
-            {sidebar?.phone && (
-              <li>
-                <a
-                  href={`tel:${sidebar.phone}`}
-                  className="inline-flex items-center gap-3 text-ink-muted transition-colors hover:text-accent-text"
-                >
-                  <FiPhone size={15} className="shrink-0" /> {sidebar.phoneDisplay || sidebar.phone}
-                </a>
-              </li>
+            {sidebar?.phoneDisplay && (
+              <div>
+                Phone <a href={`tel:${sidebar.phone || sidebar.phoneDisplay}`}>{sidebar.phoneDisplay}</a>
+              </div>
             )}
             {sidebar?.location && (
-              <li className="inline-flex items-center gap-3 text-ink-muted">
-                <FiMapPin size={15} className="shrink-0" /> {sidebar.location}
-              </li>
+              <div>
+                Based in <span>{decodeEntities(sidebar.location)}</span>
+              </div>
             )}
-          </ul>
-
-          {(sidebar?.socials || []).length > 0 && (
-            <ul className="flex items-center gap-4">
-              {sidebar.socials.map((s, i) => (
-                <li key={i}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.label || s.icon}
-                    className="group/roll grid size-10 place-items-center rounded-full border border-line text-ink-muted transition-colors hover:border-accent-text hover:text-accent-text"
-                  >
-                    <RollIcon name={s.icon} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Reveal>
-
-        <Reveal delay={0.1}>
-          {sent && (
-            <div className="mb-5 rounded border border-accent bg-accent-soft px-4 py-3 text-sm text-accent-text">
-              ✓ Message sent. I&apos;ll get back to you soon.
+            {socials.length > 0 && (
+              <div>
+                Elsewhere
+                <span>
+                  {socials.map((s, i) => (
+                    <span key={s.url}>
+                      {i > 0 && ' · '}
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" data-track-click={`social_${s.label || s.icon}`}>
+                        {s.label || s.icon}
+                      </a>
+                    </span>
+                  ))}
+                </span>
+              </div>
+            )}
+          </div>
+          <form onSubmit={submit} className="o-form">
+            <div className="o-f2">
+              <label>
+                Name
+                <input required name="name" autoComplete="name" value={form.name} onChange={set('name')} />
+              </label>
+              <label>
+                Email
+                <input required type="email" name="email" autoComplete="email" value={form.email} onChange={set('email')} />
+              </label>
             </div>
-          )}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <input
-                type="text"
-                placeholder="Full name"
-                required
-                className={inputCls}
-                value={form.fullname}
-                onChange={(e) => setForm({ ...form, fullname: e.target.value })}
-              />
-              <input
-                type="email"
-                placeholder="Email address"
-                required
-                className={inputCls}
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
+            <label>
+              Message
+              <textarea required name="message" value={form.message} onChange={set('message')} />
+            </label>
+            <div className="o-form-foot">
+              <button className="o-btn" type="submit" disabled={state === 'sending'} data-track-click="contact_send">
+                Send message
+                <span className="o-dot" aria-hidden="true">
+                  <FiArrowRight />
+                </span>
+              </button>
+              <span className="o-sent" aria-live="polite">
+                {note}
+              </span>
             </div>
-            <textarea
-              placeholder="Your message"
-              required
-              rows={6}
-              className={`${inputCls} resize-y`}
-              value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-            />
-            <button
-              type="submit"
-              disabled={!isValid || sending}
-              className="btn-accent self-start disabled:cursor-not-allowed disabled:opacity-40"
-              data-track-click="submit_contact_form"
-            >
-              <FiSend size={13} /> {sending ? 'Sending…' : 'Send Message'}
-            </button>
           </form>
-        </Reveal>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
