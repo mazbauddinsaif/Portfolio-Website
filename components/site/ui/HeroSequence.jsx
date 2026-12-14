@@ -14,7 +14,10 @@ export default function HeroSequence({ frames, alt, ref, className = '' }) {
       render(p) {
         const f = Math.min(1, Math.max(0, p)) * (frames.length - 1);
         imgs.current.forEach((img, k) => {
-          if (img) img.style.opacity = Math.max(0, 1 - Math.abs(f - k)).toFixed(3);
+          // Hold each frame, then blend only through the middle 40% of the
+          // step, so a resting scroll never shows two faces at once.
+          const o = Math.min(1, Math.max(0, 0.5 + (0.5 - Math.abs(f - k)) * 2.5));
+          if (img) img.style.opacity = o.toFixed(3);
         });
       },
     }),
