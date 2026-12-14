@@ -121,3 +121,26 @@ html:not(.dark) .o-portrait { --o-mask: radial-gradient(ellipse 42% 46% at 50% 4
 @media (prefers-reduced-motion: reduce) {
   .o-panel > * { transition: none; }
 }
+
+/* Tech marquee under the hero. */
+.o-marquee { border-block: 1px solid var(--c-line); overflow: hidden; padding: 22px 0; margin-top: 56px; }
+.o-track { display: flex; width: max-content; animation: o-slide 42s linear infinite; }
+.o-marquee:hover .o-track { animation-play-state: paused; }
+.o-track span { font-family: var(--o-display); text-transform: uppercase; font-size: clamp(26px, 3vw, 40px); padding: 0 28px; color: var(--c-ink-muted); display: flex; align-items: center; gap: 56px; white-space: nowrap; }
+.o-track span::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); }
+@keyframes o-slide { to { transform: translateX(-50%); } }
+
+/* About: statement that lights word by word, roles as pills. */
+.o-statement { font-size: clamp(30px, 4.6vw, 64px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 600; max-width: 20ch; }
+.o-statement .o-w { opacity: 0.16; transition: opacity 0.25s linear; }
+.o-statement .o-w.is-lit { opacity: 1; }
+.o-statement .o-serif { color: var(--c-accent-text); font-weight: 400; }
+.o-about-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 96px); margin-top: clamp(48px, 7vw, 88px); padding-top: 32px; border-top: 1px solid var(--c-line); }
+.o-roles { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.o-roles span { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--c-line-strong); font-size: 14px; }
+.o-about-grid p { color: var(--c-ink-muted); margin-bottom: 14px; max-width: 62ch; }
+@media (max-width: 760px) { .o-about-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .o-track { animation: none; }
+  .o-statement .o-w { opacity: 1; transition: none; }
+}
