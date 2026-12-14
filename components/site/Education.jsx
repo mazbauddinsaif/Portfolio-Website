@@ -1,60 +1,39 @@
-import Section from './ui/Section';
-import Reveal from './ui/Reveal';
-import SafeImage from './ui/SafeImage';
 import { decodeEntities } from './ui/text';
+import { isNow, lead, whenOf } from './ui/steps';
+
+/* Same step timeline as Experience. The degree is the first sentence of the
+   description; the second sentence, when there is one, sits under it. */
+function sentences(html) {
+  const first = lead(html);
+  const rest = lead(decodeEntities(String(html || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().slice(first.length));
+  return [first.replace(/\.$/, ''), rest];
+}
 
 export default function Education({ education }) {
   if (!education?.length) return null;
 
   return (
-    <Section id="education" title="Education" eyebrow="Academics" printSection>
-      <ol className="flex flex-col">
-        {education.map((e, i) => (
-          <Reveal
-            key={i}
-            as="li"
-            delay={i * 0.05}
-            className="print-avoid-break border-b border-line py-8 first:pt-0 last:border-b-0"
-          >
-            <div className="grid gap-4 md:grid-cols-[1fr_2fr] md:gap-10">
-              <div className="flex items-start gap-4">
-                {e.logo ? (
-                  <SafeImage
-                    src={e.logo}
-                    alt={`${e.institution} logo`}
-                    width={44}
-                    height={44}
-                    className="size-11 shrink-0 rounded border border-line object-contain"
-                  />
-                ) : (
-                  <div className="size-11 shrink-0 rounded border border-line bg-bg-2" />
-                )}
-                <div>
-                  {e.url ? (
-                    <a
-                      href={e.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-lg font-semibold transition-colors hover:text-accent-text"
-                    >
-                      {decodeEntities(e.institution)}
-                    </a>
-                  ) : (
-                    <h3 className="text-lg font-semibold">{decodeEntities(e.institution)}</h3>
-                  )}
-                  <p className="mt-1 text-xs tracking-wide text-ink-faint uppercase">{e.period}</p>
-                </div>
+    <section id="education" className="o-sec">
+      <div className="o-wrap">
+        <div className="o-head">
+          <h2 className="o-title o-display">
+            What I <span className="o-serif">studied.</span>
+          </h2>
+        </div>
+        <div className="o-steps">
+          {education.map((e, i) => {
+            const [degree, note] = sentences(e.description);
+            return (
+              <div key={i} className={`o-step print-avoid-break${isNow(e.period) ? ' is-now' : ''}`}>
+                <div className="o-when o-mono">{whenOf(e.period)}</div>
+                <h3>{decodeEntities(e.institution)}</h3>
+                {degree && <div className="o-role">{degree}</div>}
+                {note && <p>{note}</p>}
               </div>
-              {e.description && (
-                <div
-                  className="text-[0.8125rem] leading-relaxed text-ink-muted [&_li]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
-                  dangerouslySetInnerHTML={{ __html: e.description }}
-                />
-              )}
-            </div>
-          </Reveal>
-        ))}
-      </ol>
-    </Section>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }

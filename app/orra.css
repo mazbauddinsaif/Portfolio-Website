@@ -177,3 +177,18 @@ html:not(.dark) .o-portrait { --o-mask: radial-gradient(ellipse 42% 46% at 50% 4
   .o-sub { display: block; }
   .o-arrow { width: 40px; height: 40px; }
 }
+
+/* Step timeline (experience, education). */
+.o-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.o-step { padding: 28px 24px 8px 0; border-top: 1px solid var(--c-line); position: relative; }
+.o-step::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--c-line-strong); }
+.o-step.is-now::before { background: var(--c-accent); }
+.o-when { font-size: 13px; color: var(--c-ink-muted); }
+.o-step h3 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; margin: 14px 0 6px; }
+.o-step h3 a:hover { color: var(--c-accent-text); }
+.o-role { font-family: var(--o-serif); font-style: italic; font-size: 21px; color: var(--c-accent-text); line-height: 1.25; margin-bottom: 10px; }
+.o-step p { color: var(--c-ink-muted); font-size: 14.5px; }
+.o-role-gap { margin-top: 12px; }
+.o-minor { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; }
+.o-minor div { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--c-line); font-size: 15px; }
+.o-minor span { color: var(--c-ink-muted); white-space: nowrap; }
