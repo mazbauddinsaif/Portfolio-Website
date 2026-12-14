@@ -6,7 +6,9 @@
   light/dark keep working unchanged.
 \*-----------------------------------*/
 
-:root {
+/* On body, not :root: next/font sets --font-* on <body>, so a :root
+   declaration would resolve them before they exist. */
+body {
   --o-serif: var(--font-serif), Georgia, 'Times New Roman', serif;
   --o-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
   --o-display: var(--font-anton), 'Arial Narrow', sans-serif;
