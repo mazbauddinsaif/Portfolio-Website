@@ -58,8 +58,8 @@ export default function Rows({ items }) {
   if (!items?.length) return null;
   return (
     <div className="o-rows">
-      {items.map((it, i) => (
-        <Row key={it.key || i} i={i} {...it} />
+      {items.map(({ key, ...it }, i) => (
+        <Row key={key || i} i={i} {...it} />
       ))}
     </div>
   );
