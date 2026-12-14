@@ -1,7 +1,8 @@
-import { Anton, Inter } from 'next/font/google';
+import { Anton, Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import { getPortfolio } from '@/lib/backend';
 import './globals.css';
+import './orra.css';
 
 const anton = Anton({
   weight: '400',
@@ -15,6 +16,23 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+});
+
+/* Orra-style accents: an italic serif for the second line of titles and a
+   mono face for numbers, dates and the clock. */
+const serif = Instrument_Serif({
+  weight: '400',
+  style: 'italic',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-serif',
+});
+
+const mono = JetBrains_Mono({
+  weight: ['400', '500'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-jetbrains',
 });
 
 export const metadata = {
@@ -51,7 +69,7 @@ export default async function RootLayout({ children }) {
           )
         )}
       </head>
-      <body className={`${anton.variable} ${inter.variable} antialiased`}>
+      <body className={`${anton.variable} ${inter.variable} ${serif.variable} ${mono.variable} antialiased`}>
         {/* Sets .dark before paint so the visitor never sees the wrong theme. */}
         <Script src="/theme-init.js" strategy="beforeInteractive" />
         {children}

@@ -1,0 +1,44 @@
+/*-----------------------------------*\
+  #ORRA REDESIGN
+  Home page layer. Every class is prefixed `o-` so it never collides with the
+  older utility classes still used by /play, /blog, /research and /publications.
+  Colours come from the --c-* tokens in globals.css, so lime/cobalt and
+  light/dark keep working unchanged.
+\*-----------------------------------*/
+
+:root {
+  --o-serif: var(--font-serif), Georgia, 'Times New Roman', serif;
+  --o-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+  --o-display: var(--font-anton), 'Arial Narrow', sans-serif;
+  --o-spring: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --o-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --o-pad: clamp(20px, 5vw, 64px);
+  --o-max: 1240px;
+}
+
+.o-wrap { max-width: var(--o-max); margin: 0 auto; padding: 0 var(--o-pad); }
+.o-display { font-family: var(--o-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.92; }
+.o-serif { font-family: var(--o-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; }
+.o-mono { font-family: var(--o-mono); font-variant-numeric: tabular-nums; }
+.o-muted { color: var(--c-ink-muted); }
+
+/* Section titles: bold display line + italic serif second line. */
+.o-title { font-size: clamp(44px, 7.2vw, 104px); }
+.o-title .o-serif { display: block; font-size: 1.02em; line-height: 0.95; color: var(--c-accent-text); }
+.o-sec { position: relative; padding: clamp(96px, 14vw, 168px) 0 0; }
+.o-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(40px, 6vw, 72px); }
+.o-head p { max-width: 360px; color: var(--c-ink-muted); font-size: 15px; }
+
+/* Pill button with a round arrow that springs on hover. */
+.o-btn { display: inline-flex; align-items: center; gap: 14px; height: 52px; padding: 0 6px 0 24px; border-radius: 999px; background: var(--c-ink); color: var(--c-bg-0); font-weight: 600; font-size: 15px; white-space: nowrap; transition: transform 0.35s var(--o-spring); }
+.o-btn .o-dot { width: 40px; height: 40px; border-radius: 50%; background: var(--c-accent); color: var(--c-accent-ink); display: grid; place-items: center; transition: transform 0.45s var(--o-spring); }
+.o-btn:hover .o-dot { transform: rotate(-45deg) scale(1.08); }
+.o-btn:active { transform: scale(0.97); }
+.o-btn.o-ghost { background: transparent; color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+.o-btn.o-ghost .o-dot { background: var(--c-bg-2); color: var(--c-ink); }
+.o-btn svg { width: 16px; height: 16px; }
+.theme-cobalt .o-btn .o-dot { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .o-btn, .o-btn .o-dot { transition: none; }
+}
