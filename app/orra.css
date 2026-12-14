@@ -260,3 +260,9 @@ html:not(.dark) .o-portrait { --o-mask: radial-gradient(ellipse 42% 46% at 50% 4
 @media (prefers-reduced-motion: reduce) {
   .o-rail a, .o-plus, .o-plus::before, .o-plus::after, .o-a, .o-more, .o-row-fill, .o-arrow { transition: none; }
 }
+
+/* Anchor jumps land with the title just under the floating nav. globals.css
+   pulls older sections up past their padding; these sections need less. */
+@layer base {
+  section.o-sec[id] { scroll-margin-top: calc(84px - clamp(96px, 14vw, 168px)); }
+}
