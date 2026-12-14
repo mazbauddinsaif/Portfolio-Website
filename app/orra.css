@@ -144,3 +144,36 @@ html:not(.dark) .o-portrait { --o-mask: radial-gradient(ellipse 42% 46% at 50% 4
   .o-track { animation: none; }
   .o-statement .o-w { opacity: 1; transition: none; }
 }
+
+/* Numbered rows (work, writing) that fill with the accent on hover. */
+.o-rows { border-top: 1px solid var(--c-line); }
+.o-row { position: relative; display: grid; grid-template-columns: 64px 1.4fr 1fr 80px 56px; align-items: center; gap: 16px; padding: 26px 12px; border-bottom: 1px solid var(--c-line); overflow: hidden; isolation: isolate; color: var(--c-ink); }
+.o-row-hit { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.o-row-hit:focus-visible { outline-offset: -2px; }
+.o-row-fill { position: absolute; inset: 0; background: var(--c-accent); transform: scaleY(0); transform-origin: bottom; transition: transform 0.45s var(--o-ease); z-index: -1; }
+.o-row:hover .o-row-fill, .o-row:focus-visible .o-row-fill, .o-row:has(.o-row-hit:focus-visible) .o-row-fill { transform: scaleY(1); }
+.o-row:hover, .o-row:focus-visible, .o-row:has(.o-row-hit:focus-visible) { color: var(--c-accent-ink); }
+.theme-cobalt .o-row:hover, .theme-cobalt .o-row:focus-visible { color: #fff; }
+.o-num { font-size: 14px; color: var(--c-ink-faint); }
+.o-row:hover .o-num, .o-row:hover .o-type, .o-row:hover .o-yr, .o-row:hover .o-sub { color: inherit; opacity: 0.75; }
+.o-row h3 { font-size: clamp(22px, 2.6vw, 34px); font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; }
+.o-type { color: var(--c-ink-muted); font-size: 15px; }
+.o-yr { font-size: 14px; color: var(--c-ink-muted); }
+.o-arrow { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--c-line-strong); display: grid; place-items: center; transition: transform 0.45s var(--o-spring), background 0.3s, border-color 0.3s; }
+.o-arrow svg { width: 16px; height: 16px; }
+.o-row:hover .o-arrow { transform: rotate(-45deg); background: var(--c-accent-ink); border-color: transparent; color: var(--c-accent); }
+.o-row.is-open .o-arrow { transform: rotate(90deg); }
+.theme-cobalt .o-row:hover .o-arrow { background: #fff; color: #2b54d9; }
+.o-more { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--o-ease); }
+.o-more > div { overflow: hidden; max-width: 64ch; font-size: 15px; opacity: 0.85; }
+.o-row.is-open .o-more { grid-template-rows: 1fr; }
+.o-row.is-open .o-more > div { padding-top: 10px; }
+.o-row-links { position: relative; z-index: 2; display: flex; gap: 18px; margin-top: 10px; font-weight: 600; font-size: 14px; }
+.o-row-links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px; }
+.o-sub { display: none; font-size: 13px; color: var(--c-ink-muted); margin-top: 4px; }
+@media (max-width: 760px) {
+  .o-row { grid-template-columns: 36px 1fr 44px; padding: 20px 4px; gap: 12px; }
+  .o-type, .o-yr { display: none; }
+  .o-sub { display: block; }
+  .o-arrow { width: 40px; height: 40px; }
+}
