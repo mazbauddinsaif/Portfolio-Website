@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { FiMoon, FiSun } from 'react-icons/fi';
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ className }) {
   // null until mounted — the server can't know the visitor's theme.
   const [dark, setDark] = useState(null);
 
@@ -27,7 +27,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="grid size-9 place-items-center rounded-full border border-line text-ink-muted transition-colors hover:border-accent-text hover:text-accent-text"
+      className={className || "grid size-9 place-items-center rounded-full border border-line text-ink-muted transition-colors hover:border-accent-text hover:text-accent-text"}
     >
       {dark === null ? null : dark ? <FiSun size={15} /> : <FiMoon size={15} />}
     </button>
