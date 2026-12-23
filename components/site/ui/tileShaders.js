@@ -34,10 +34,10 @@ void main() {
 
   // The pointer loosens the tiles under it. Some hold still, so the face never gets a hole.
   vec2 away = pos - uMouse;
-  float near = 1.0 - smoothstep(0.0, 105.0, length(away));
+  float near = 1.0 - smoothstep(0.0, 64.0, length(away));
   float loose = aRand.w * aRand.w * near * near * uPush;
-  pos += (normalize(away + 0.001) * 0.6 + dir) * loose * 58.0;
-  drawn += loose * 9.0;
+  pos += (normalize(away + 0.001) * 0.6 + dir) * loose * 34.0;
+  drawn += loose * 5.0;
 
   vSettled = 1.0 - q;
   vAlpha = (1.0 - q) * mix(1.0, 0.75, aKind.y);
