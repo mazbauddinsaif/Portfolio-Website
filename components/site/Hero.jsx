@@ -1,8 +1,10 @@
 'use client';
+import { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { FiArrowDown, FiPlay } from 'react-icons/fi';
 import StatCounter from './ui/StatCounter';
+import TilePortrait from './ui/TilePortrait';
 
 /* Years of experience = earliest year found in resume.experience periods → now. */
 function firstSentence(text) {
@@ -14,6 +16,9 @@ function firstSentence(text) {
 
 export default function Hero({ sidebar, about }) {
   const reduce = useReducedMotion();
+  const portraitBox = useRef(null);
+  const [plainPhoto, setPlainPhoto] = useState(false);
+  const showPlainPhoto = useCallback(() => setPlainPhoto(true), []);
 
   // "Junior Software Developer | Instructor" → stacked display lines.
   const titleWords = (sidebar?.title || 'Software Developer').split('|')[0].trim().split(' ');
@@ -51,6 +56,8 @@ export default function Hero({ sidebar, about }) {
         {(sidebar?.name || 'PORTFOLIO').split(' ')[0]}
       </div>
 
+      {!plainPhoto && <TilePortrait boxRef={portraitBox} still={!!reduce} onFallback={showPlainPhoto} />}
+
       {/* Sideways email rail, tajmirul-style (desktop only). */}
       {sidebar?.email && (
         <a
@@ -62,9 +69,9 @@ export default function Hero({ sidebar, about }) {
         </a>
       )}
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 content-center gap-12 px-5 pt-4 pb-10 md:px-10 lg:grid-cols-[1.7fr_auto] lg:items-center lg:gap-20">
+      <div className="relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 content-center gap-12 px-5 pt-4 pb-10 md:px-10 lg:grid-cols-[minmax(max-content,1fr)_auto_auto] lg:content-stretch lg:items-center lg:gap-8 lg:pb-0 xl:gap-10">
         <div>
-          <h1 className="display text-[15vw] leading-[0.92] sm:text-[11.5vw] lg:text-[7rem]">
+          <h1 className="display text-[15vw] leading-[0.92] sm:text-[11.5vw] lg:text-[5.5rem] xl:text-[6.75rem]">
             {titleWords.map((w, i) => (
               <span key={i} className="block overflow-hidden">
                 <motion.span
@@ -77,7 +84,7 @@ export default function Hero({ sidebar, about }) {
             ))}
           </h1>
 
-          <motion.div {...rise(0.55)} className="mt-9 max-w-lg">
+          <motion.div {...rise(0.55)} className="mt-9 max-w-lg lg:max-w-[26rem]">
             <p className="text-[0.9375rem] leading-relaxed text-ink-muted sm:text-base">{intro}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href="/play" className="btn-accent" data-track-click="hero_play_with_me">
@@ -88,6 +95,19 @@ export default function Hero({ sidebar, about }) {
               </a>
             </div>
           </motion.div>
+        </div>
+
+        {/* Marks where the finished portrait sits; TilePortrait draws it on the hero canvas. */}
+        <div
+          ref={portraitBox}
+          role="img"
+          aria-label={`Portrait of ${sidebar?.name || 'the site owner'}`}
+          className="mx-auto aspect-[784/987] w-full max-w-[22rem] lg:mx-0 lg:h-[min(76svh,31rem)] xl:h-[min(80svh,40rem)] lg:w-auto lg:max-w-none lg:self-end"
+        >
+          {plainPhoto && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/hero/portrait.webp" alt="" className="size-full object-contain" />
+          )}
         </div>
 
         {/* Stats stacked vertically, right-aligned — tajmirul-style. */}
