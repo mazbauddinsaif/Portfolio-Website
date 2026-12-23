@@ -6,13 +6,11 @@ layout(location=2) in vec4 aRand;
 layout(location=3) in vec2 aKind;   // screenshot strength, loose tile
 uniform vec2 uView;     // canvas size, CSS px
 uniform vec4 uBox;      // photo box inside the canvas, CSS px
-uniform float uDpr, uTime, uIntro, uScroll, uDark, uPush;
+uniform float uDpr, uTime, uScroll, uPush;
 uniform vec2 uMouse;
 out vec3 vColor;
 out vec2 vUv;
 out float vSettled, vAlpha, vStrength;
-
-float easeOut(float t) { return 1.0 - pow(1.0 - t, 4.0); }
 
 void main() {
   vec2 home = uBox.xy + aTile.xy * uBox.zw;
@@ -20,20 +18,14 @@ void main() {
   float angle = aRand.x * 6.2832;
   vec2 dir = vec2(cos(angle), sin(angle));
 
-  // Fly in: the head settles first, the shoulders last.
-  float wait = aRand.y * 0.9 + aTile.y * 0.7;
-  float p = easeOut(clamp((uIntro - wait) / 1.5, 0.0, 1.0));
-  vec2 start = home + dir * uBox.z * (0.45 + aRand.z * 0.8);
-  vec2 side = vec2(-dir.y, dir.x) * sin(p * 3.1416) * uBox.z * 0.12 * (aRand.w - 0.3);
-  vec2 pos = mix(start, home, p) + side;
-  float big = max(size, 13.0 + aRand.w * 15.0);
-  float drawn = mix(big, size, smoothstep(0.55, 1.0, p));
+  vec2 pos = home;
+  float drawn = size;
 
   // Loose tiles drift around the outline.
   vec2 outward = normalize(aTile.xy - vec2(0.5, 0.6) + (aRand.zw - 0.5) * 0.3);
   vec2 drift = outward * uBox.z * (0.05 + aRand.z * 0.17)
     + vec2(sin(uTime * 0.35 + angle), cos(uTime * 0.28 + aRand.y * 6.2832)) * 9.0;
-  pos += drift * aKind.y * p;
+  pos += drift * aKind.y;
 
   // Scrolling away lets go of the tiles again.
   float q = clamp(uScroll * 1.7 - aRand.y * 0.7, 0.0, 1.0);
@@ -47,8 +39,8 @@ void main() {
   pos += (normalize(away + 0.001) * 0.6 + dir) * loose * 58.0;
   drawn += loose * 9.0;
 
-  vSettled = p * (1.0 - q);
-  vAlpha = smoothstep(0.0, 0.25, p) * (1.0 - q) * mix(1.0, 0.75, aKind.y);
+  vSettled = 1.0 - q;
+  vAlpha = (1.0 - q) * mix(1.0, 0.75, aKind.y);
   vStrength = aKind.x;
   // Slightly uneven shades keep the smooth skin reading as separate tiles.
   vColor = aColor * (0.92 + 0.16 * aRand.x);

@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { preload } from 'react-dom';
 import { buildTiles, FLOATS_PER_TILE } from './tileMosaic';
 import { FRAGMENT, VERTEX } from './tileShaders';
 
 const PHOTO = '/hero/portrait.webp';
 const TILES = '/hero/project-tiles.webp';
-const INTRO_SECONDS = 3.2;
 
 function loadImage(src) {
   const image = new Image();
@@ -28,7 +28,7 @@ function createProgram(gl) {
   return program;
 }
 
-/* Draws the portrait into `canvas`, which covers the whole hero so tiles can fly past
+/* Draws the portrait into `canvas`, which covers the whole hero so tiles can scatter past
    the photo box. Returns a clean-up function. */
 function startPortrait({ canvas, box, photo, tiles, still }) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
@@ -37,7 +37,7 @@ function startPortrait({ canvas, box, photo, tiles, still }) {
   const program = createProgram(gl);
   gl.useProgram(program);
   const uniform = Object.fromEntries(
-    ['uView', 'uBox', 'uDpr', 'uTime', 'uIntro', 'uScroll', 'uDark', 'uPush', 'uMouse'].map((name) => [
+    ['uView', 'uBox', 'uDpr', 'uTime', 'uScroll', 'uDark', 'uPush', 'uMouse'].map((name) => [
       name,
       gl.getUniformLocation(program, name),
     ])
@@ -67,7 +67,6 @@ function startPortrait({ canvas, box, photo, tiles, still }) {
   let dark = root.classList.contains('dark') ? 1 : 0;
   let frame = 0;
   let visible = true;
-  let intro = still ? 99 : 0;
   let last = 0;
 
   const resize = () => {
@@ -93,7 +92,6 @@ function startPortrait({ canvas, box, photo, tiles, still }) {
     frame = 0;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
-    if (!still) intro = Math.min(intro + dt, INTRO_SECONDS + 1);
     const ease = 1 - Math.exp(-dt * 9);
     mouse.x += (mouse.tx - mouse.x) * ease;
     mouse.y += (mouse.ty - mouse.y) * ease;
@@ -102,7 +100,6 @@ function startPortrait({ canvas, box, photo, tiles, still }) {
     dark = still ? target : dark + (target - dark) * ease;
 
     gl.uniform1f(uniform.uTime, still ? 0 : now / 1000);
-    gl.uniform1f(uniform.uIntro, intro);
     gl.uniform1f(uniform.uScroll, still ? 0 : Math.min(1, window.scrollY / (canvas.clientHeight || 1)));
     gl.uniform1f(uniform.uDark, dark);
     gl.uniform1f(uniform.uPush, still ? 0 : mouse.push);
@@ -176,6 +173,9 @@ function startPortrait({ canvas, box, photo, tiles, still }) {
    browser without WebGL2 gets the plain photo. */
 export default function TilePortrait({ boxRef, still, onFallback }) {
   const canvasRef = useRef(null);
+  // Fetched with the page itself, so the portrait is there as early as possible.
+  preload(PHOTO, { as: 'image' });
+  preload(TILES, { as: 'image' });
 
   useEffect(() => {
     let stop;
